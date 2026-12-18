@@ -1,0 +1,1140 @@
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PROJECT PARSER · Neo-Brutalism</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;800&amp;display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+:root {
+  --bg-page: #f2eede;
+  --bg-card: #fffdf7;
+  --ink: #0a0a0a;
+  --yellow: #ffe14d;
+  --pink: #ff90c8;
+  --blue: #8ecbff;
+  --green: #b8f28b;
+  --border-thick: 3px solid var(--ink);
+  --border-thin: 2px solid var(--ink);
+  --shadow-card: 6px 6px 0 var(--ink);
+  --shadow-btn: 4px 4px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --radius: 0px;
+  --font: 'Space Grotesk', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { -webkit-font-smoothing: antialiased; }
+
+body {
+  background-color: var(--bg-page);
+  font-family: var(--font);
+  font-weight: 500;
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-image: repeating-linear-gradient(0deg, rgba(10,10,10,0.05) 0px, rgba(10,10,10,0.05) 1px, transparent 1px, transparent 40px),
+                    repeating-linear-gradient(90deg, rgba(10,10,10,0.05) 0px, rgba(10,10,10,0.05) 1px, transparent 1px, transparent 40px);
+}
+
+.app-card {
+  width: 100%;
+  max-width: 960px;
+  max-height: 920px;
+  height: 100%;
+  background: var(--bg-card);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-header {
+  background: var(--yellow);
+  border-bottom: var(--border-thick);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.logo-box {
+  width: 38px; height: 38px;
+  background: var(--ink);
+  border: var(--border-thick);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 20px; font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+.header-title { font-size: 20px; font-weight: 800; letter-spacing:-.02em; text-transform: uppercase; flex-shrink: 0; }
+.badge {
+  background: var(--pink);
+  border: var(--border-thick);
+  padding: 3px 10px;
+  font-size: 12px; font-weight: 800;
+  letter-spacing:.04em; text-transform: uppercase;
+  box-shadow: var(--shadow-sm); white-space: nowrap; flex-shrink: 0;
+}
+.header-spacer { flex: 1; min-width: 8px; }
+
+.hdr-btn {
+  background: var(--bg-card);
+  border: var(--border-thin);
+  padding: 6px 12px;
+  font-family: var(--font);
+  font-size: 12px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.02em;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform .1s ease, box-shadow .1s ease;
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--ink);
+}
+.hdr-btn:hover { background: var(--blue); }
+.hdr-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+.hdr-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* شريط حالة المشروع */
+.project-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border-bottom: var(--border-thin);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.project-name-tag {
+  background: var(--green);
+  border: var(--border-thin);
+  padding: 6px 12px;
+  font-size: 13px; font-weight: 800;
+  direction: ltr;
+  display: inline-flex; align-items: center; gap: 6px;
+  box-shadow: 2px 2px 0 var(--ink);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-name-tag .folder-icon { font-size: 14px; }
+.project-name-tag.empty { background: var(--bg-page); opacity: .7; }
+.project-bar .counter {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.04em;
+  padding: 5px 10px;
+  border: var(--border-thin);
+  background: var(--yellow);
+  white-space: nowrap;
+}
+
+/* منطقة العمل */
+.workspace {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-image: repeating-linear-gradient(0deg, rgba(10,10,10,0.05) 0px, rgba(10,10,10,0.05) 1px, transparent 1px, transparent 40px),
+                    repeating-linear-gradient(90deg, rgba(10,10,10,0.05) 0px, rgba(10,10,10,0.05) 1px, transparent 1px, transparent 40px);
+  background-size: 40px 40px;
+}
+
+/* لوحة الإدخال */
+.input-panel {
+  border: var(--border-thick);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.input-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--blue);
+  border-bottom: var(--border-thin);
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+.input-panel-head h4 {
+  font-size: 13px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.04em;
+}
+.input-panel-head .mini-btn {
+  background: #fff;
+  border: var(--border-thin);
+  padding: 3px 10px;
+  font-family: var(--font);
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.input-panel-head .mini-btn:hover { background: var(--yellow); }
+.input-panel-head .mini-btn:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+
+.upload-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: var(--border-thin);
+  background: var(--bg-page);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.upload-row label {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.04em;
+}
+.upload-row input[type="file"] {
+  font-family: var(--font);
+  font-size: 12px;
+  flex: 1;
+  min-width: 120px;
+  cursor: pointer;
+}
+.upload-hint {
+  font-size: 10px;
+  opacity: .6;
+  font-weight: 500;
+}
+
+.code-input {
+  width: 100%;
+  min-height: 220px;
+  max-height: 340px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  padding: 14px;
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink);
+  background: #fff;
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  overflow: auto;
+}
+.code-input::placeholder { color: var(--ink); opacity: .35; }
+
+/* شريط الإجراءات */
+.action-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.big-btn {
+  border: var(--border-thick);
+  padding: 11px 20px;
+  font-family: var(--font);
+  font-size: 14px; font-weight: 800;
+  letter-spacing:.02em; text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-btn);
+  transition: transform .1s ease, box-shadow .1s ease, background .15s ease;
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.big-btn.primary { background: var(--yellow); }
+.big-btn.primary:hover { background: var(--green); }
+.big-btn.secondary { background: #fff; }
+.big-btn.secondary:hover { background: var(--blue); }
+.big-btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+.big-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: var(--shadow-btn); }
+
+/* بطاقات الملفات */
+.files-panel {
+  border: var(--border-thick);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--green);
+  border-bottom: var(--border-thin);
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+.files-head h4 {
+  font-size: 13px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.04em;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.folder-group {
+  border: var(--border-thin);
+  background: var(--bg-page);
+  padding: 6px;
+}
+.folder-title {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing:.04em;
+  padding: 4px 8px;
+  background: var(--yellow);
+  border: var(--border-thin);
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-bottom: 6px;
+  direction: ltr;
+}
+.file-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: var(--border-thin);
+  background: var(--bg-card);
+  padding: 8px 10px;
+  box-shadow: 2px 2px 0 var(--ink);
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.file-card .file-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.file-icon {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800;
+  border: var(--border-thin);
+  background: var(--yellow);
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.file-meta { min-width: 0; flex: 1; }
+.file-name {
+  font-size: 13px; font-weight: 800;
+  direction: ltr; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-path {
+  font-size: 10px; font-weight: 500;
+  opacity: .55;
+  direction: ltr; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-lang {
+  font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing:.04em;
+  opacity: .65;
+  direction: ltr; text-align: left;
+}
+.file-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+.file-dl-btn, .file-view-btn, .file-del-btn {
+  border: var(--border-thin);
+  padding: 4px 10px;
+  font-family: var(--font);
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.file-dl-btn { background: var(--green); }
+.file-dl-btn:hover { background: var(--yellow); }
+.file-view-btn { background: #fff; }
+.file-view-btn:hover { background: var(--blue); }
+.file-del-btn { background: var(--pink); }
+.file-del-btn:hover { background: #ffb3da; }
+.file-dl-btn:active, .file-view-btn:active, .file-del-btn:active {
+  transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink);
+}
+
+/* الحالة الفارغة */
+.empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  margin: 0 auto;
+  max-width: 380px;
+  background: #fff;
+  border: var(--border-thick);
+  box-shadow: var(--shadow-card);
+}
+.empty-state .emoji { font-size: 34px; margin-bottom: 10px; }
+.empty-state h3 {
+  font-size: 15px; font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.empty-state p {
+  font-size: 12px; font-weight: 500;
+  line-height: 1.6;
+  opacity: .7;
+}
+
+/* نافذة عرض الكود */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,.45);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 760px;
+  max-height: 85vh;
+  background: var(--bg-card);
+  border: var(--border-thick);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--yellow);
+  border-bottom: var(--border-thick);
+  flex-wrap: wrap;
+}
+.modal-head h3 {
+  font-size: 13px; font-weight: 800;
+  text-transform: uppercase;
+  direction: ltr; text-align: left;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.modal-body {
+  flex: 1;
+  overflow: auto;
+  background: #0a0a0a;
+}
+.modal-body pre {
+  margin: 0;
+  padding: 14px;
+  color: #e5e7eb;
+  font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+
+/* مؤشر المعالجة */
+.processing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px; font-weight: 800;
+  text-transform: uppercase;
+}
+.processing-dot {
+  width: 9px; height: 9px;
+  background: var(--ink);
+  border-radius: 50%;
+  animation: pulse 1.2s infinite ease-in-out;
+}
+.processing-dot:nth-child(2) { animation-delay: .2s; }
+.processing-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse {
+  0%,60%,100% { opacity: 1; transform: scale(1); }
+  30% { opacity: .4; transform: scale(.8); }
+}
+
+/* تمرير مخصص */
+.workspace::-webkit-scrollbar,
+.files-list::-webkit-scrollbar,
+.code-input::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar { width: 8px; height: 8px; }
+.workspace::-webkit-scrollbar-thumb,
+.files-list::-webkit-scrollbar-thumb,
+.code-input::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 2px solid var(--bg-card);
+}
+
+@media (max-width: 600px) {
+  body { padding: 0; align-items: stretch; }
+  .app-card { max-width: 100%; max-height: 100dvh; height: 100dvh; border: none; box-shadow: none; }
+  .app-header { padding: 10px 12px; gap: 8px; }
+  .header-title { font-size: 16px; }
+  .logo-box { width: 32px; height: 32px; font-size: 16px; }
+  .badge { font-size: 10px; padding: 2px 8px; }
+  .hdr-btn { padding: 5px 9px; font-size: 11px; }
+  .project-bar { padding: 8px 12px; }
+  .workspace { padding: 12px 10px; gap: 12px; }
+  .code-input { min-height: 160px; font-size: 12px; }
+  .big-btn { padding: 10px 14px; font-size: 12px; }
+  .counter { font-size: 10px; }
+  .file-name { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-card">
+
+  <header class="app-header">
+    <div class="logo-box">⌥</div>
+    <div class="header-title">PROJECT PARSER</div>
+    <div class="badge">v4.0</div>
+    <div class="header-spacer"></div>
+    <button class="hdr-btn" onclick="pasteSample()" type="button" title="عينة">عينة</button>
+    <button class="hdr-btn" onclick="resetAll()" type="button" title="مسح الكل">مسح</button>
+  </header>
+
+  <div class="project-bar">
+    <div id="projectTag" class="project-name-tag empty">
+      <span class="folder-icon">📁</span>
+      <span id="projectTagText">لم يتم التعرف على مشروع بعد</span>
+    </div>
+    <span id="counter" class="counter">0 ملف</span>
+  </div>
+
+  <div id="workspace" class="workspace">
+
+    <div class="input-panel">
+      <div class="input-panel-head">
+        <h4>الصق رسالة المشروع أو ارفع ملفاً نصياً</h4>
+        <button class="mini-btn" onclick="clearInput()" type="button">مسح</button>
+      </div>
+
+      <div class="upload-row">
+        <label for="fileUpload">📎 رفع ملف:</label>
+        <input id="fileUpload" type="file" accept=".txt,.md,.markdown,.yaml,.yml,.json,.xml,text/plain">
+        <span class="upload-hint">(يدعم .txt, .md, .json, .yaml)</span>
+      </div>
+
+      <textarea id="codeInput" class="code-input" spellcheck="false" placeholder="الصق هنا الرسالة الكاملة عن المشروع...
+
+يستخرج تلقائياً:
+• اسم المشروع
+• هيكل المجلدات
+• كل كتل الأكواد ومساراتها (مثل lib/main.dart)
+
+مثال: رسالة مشروع أمان كاملة."></textarea>
+    </div>
+
+    <div class="action-bar">
+      <button id="parseBtn" class="big-btn primary" onclick="runParse()" type="button">⚙ استخراج المشروع</button>
+      <button id="dlZipBtn" class="big-btn secondary" onclick="downloadProjectZip()" type="button" disabled="">⬇ تنزيل ZIP كامل</button>
+      <span id="statusLabel" class="counter" style="background:#fff;">جاهز</span>
+    </div>
+
+    <div id="filesPanel" class="files-panel" style="display:none;">
+      <div class="files-head">
+        <h4>📂 <span id="filesFolderName">المشروع</span> / الملفات</h4>
+        <span id="filesCountLabel" style="font-size:11px;font-weight:800;">0 ملف</span>
+      </div>
+      <div id="filesList" class="files-list"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <div class="emoji">📨</div>
+      <h3>لم يتم استخراج ملفات بعد</h3>
+      <p>الصق الرسالة التي تصف المشروع (مثل نص أمان) أو ارفع ملفاً نصياً، ثم اضغط "استخراج المشروع".</p>
+    </div>
+
+  </div>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">file</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn" id="modalCopyBtn" type="button">نسخ</button>
+        <button class="mini-btn" onclick="closeModal()" type="button">✕</button>
+      </div>
+    </div>
+    <div class="modal-body"><pre id="modalCode"></pre></div>
+  </div>
+</div>
+
+<script>
+/* ============ الحالة ============ */
+const STATE = {
+  projectName: '',
+  files: [],     // [{ path, name, lang, ext, content }]
+};
+
+const codeInput   = document.getElementById('codeInput');
+const fileUpload  = document.getElementById('fileUpload');
+const parseBtn    = document.getElementById('parseBtn');
+const dlZipBtn    = document.getElementById('dlZipBtn');
+const counter     = document.getElementById('counter');
+const projectTag  = document.getElementById('projectTag');
+const projectTagText = document.getElementById('projectTagText');
+const filesPanel  = document.getElementById('filesPanel');
+const filesList   = document.getElementById('filesList');
+const filesFolderName = document.getElementById('filesFolderName');
+const filesCountLabel = document.getElementById('filesCountLabel');
+const emptyState  = document.getElementById('emptyState');
+const statusLabel = document.getElementById('statusLabel');
+
+/* ============ خريطة اللغات ============ */
+const LANG_EXT = {
+  javascript:'js', js:'js', jsx:'jsx', typescript:'ts', ts:'ts', tsx:'tsx',
+  python:'py', py:'py', html:'html', css:'css', scss:'scss', sass:'sass',
+  less:'less', json:'json', xml:'xml', yaml:'yml', yml:'yml', toml:'toml',
+  bash:'sh', sh:'sh', shell:'sh', powershell:'ps1', ps1:'ps1', php:'php',
+  ruby:'rb', rb:'rb', go:'go', golang:'go', rust:'rs', rs:'rs', java:'java',
+  kotlin:'kt', kt:'kt', swift:'swift', c:'c', h:'h', cpp:'cpp', 'c++':'cpp',
+  csharp:'cs', cs:'cs', sql:'sql', graphql:'graphql', md:'md', markdown:'md',
+  dockerfile:'dockerfile', makefile:'mk', ini:'ini', conf:'conf', env:'env',
+  vue:'vue', svelte:'svelte', astro:'astro', lua:'lua', r:'r', dart:'dart',
+  scala:'scala', perl:'pl', pl:'pl', elixir:'ex', ex:'ex', erlang:'erl',
+  haskell:'hs', clojure:'clj', solidity:'sol', sol:'sol', asm:'asm'
+};
+
+function extToLang(ext) {
+  const map = {
+    js:'javascript', jsx:'jsx', ts:'typescript', tsx:'tsx', py:'python',
+    html:'html', css:'css', scss:'scss', sass:'sass', less:'less',
+    json:'json', xml:'xml', yml:'yaml', yaml:'yaml', toml:'toml',
+    sh:'bash', ps1:'powershell', php:'php', rb:'ruby', go:'go', rs:'rust',
+    java:'java', kt:'kotlin', swift:'swift', c:'c', h:'c', cpp:'cpp',
+    cs:'csharp', sql:'sql', graphql:'graphql', md:'markdown',
+    dockerfile:'dockerfile', mk:'makefile', ini:'ini', conf:'conf',
+    env:'env', vue:'vue', svelte:'svelte', astro:'astro', lua:'lua',
+    r:'r', dart:'dart', scala:'scala', pl:'perl', ex:'elixir', erl:'erlang',
+    hs:'haskell', clj:'clojure', sol:'solidity', asm:'assembly', txt:'text'
+  };
+  return map[ext] || ext;
+}
+
+/* ============ استخراج اسم المشروع ============ */
+function detectProjectName(text) {
+  // أنماط شائعة:
+  // 1) name: aman   (في pubspec)
+  // 2) عنوان: "مشروع <اسم>" أو "هيكل المشروع\n```\n<name>/"
+  // 3) أول سطر يحتوي: "## هيكل المشروع" ثم شجرة فيها "<name>/"
+  // 4) "# <اسم>" في أول سطر
+  // 5) "app name: <اسم>"
+
+  const nameKey = text.match(/^\s*name\s*:\s*([a-zA-Z0-9_\-\u0600-\u06FF]+)\s*$/m);
+  if (nameKey) return nameKey[1];
+
+  const appName = text.match(/app(?:\s*)?name\s*[:=]\s*([a-zA-Z0-9_\-\u0600-\u06FF]+)/i);
+  if (appName) return appName[1];
+
+  // شجرة المشروع: سطر يبدأ بـ ``` ثم سطر يحتوي على اسم/ 
+  const treeMatch = text.match(/```[\s\S]*?\n\s*([a-zA-Z0-9_\-\u0600-\u06FF]+)\/\s*\n[\s\S]*?```/);
+  if (treeMatch) return treeMatch[1];
+
+  // "المشروع: <اسم>" أو "مشروع <اسم>"
+  const arName = text.match(/(?:اسم\s+المشروع|المشروع|مشروع)\s*[:：]?\s*([a-zA-Z0-9_\-\u0600-\u06FF]+)/);
+  if (arName) return arName[1];
+
+  // أول عنوان # بدون رموز
+  const h1 = text.match(/^#\s+([^\n#]+)/m);
+  if (h1) {
+    const clean = h1[1].trim().replace(/[—\-–|:].*/,'').trim();
+    if (clean && clean.length < 40) return clean.split(/\s+/)[0];
+  }
+
+  return 'project';
+}
+
+/* ============ استخراج المسارات من عناوين الأقسام ============ */
+function normalizePath(p) {
+  p = p.trim().replace(/\\/g, '/');
+  // إزالة الأقواس والرموز الزائدة
+  p = p.replace(/^[`'"*\-–—:.,;()\[\]{}<>]+|[`'"*\-–—:.,;()\[\]{}<>]+$/g, '');
+  return p;
+}
+
+function looksLikeFilePath(s) {
+  if (!s) return false;
+  // يجب أن يحتوي على نقطة قبل آخر جزء أو يكون معروفاً
+  const name = s.split('/').pop();
+  if (!name) return false;
+  if (/^[a-zA-Z0-9._\-\u0600-\u06FF]+$/.test(name) === false) return false;
+  if (/\.[a-zA-Z0-9]{1,8}$/.test(name)) return true;
+  if (/^(Dockerfile|Makefile|Procfile|Gemfile|Rakefile)$/i.test(name)) return true;
+  return false;
+}
+
+/* ============ المحلل الرئيسي ============ */
+function parseProjectText(rawText) {
+  const files = [];
+  const seenPaths = new Set();
+  if (!rawText || !rawText.trim()) return { projectName: '', files: [] };
+
+  const text = rawText.replace(/\r\n/g, '\n');
+
+  // 1) اسم المشروع
+  const projectName = detectProjectName(text);
+
+  // 2) استخراج المسارات من العنوان + الكتلة التالية
+  //    نمر على الأسطر ونكتشف عنواناً يحتوي مسار ملف، ثم نبحث عن كتلة ``` التالية
+  const lines = text.split('\n');
+  const fileCandidates = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    // اكتشاف عنوان يحتوي مسار ملف
+    // أنماط:  "## 1. `lib/main.dart`"  أو  "## path/file.ext"  أو  "### `pubspec.yaml`"
+    let candidatePath = null;
+
+    // المطابقة داخل backticks
+    const backtickPath = line.match(/`([^`]+)`/);
+    if (backtickPath) {
+      const p = normalizePath(backtickPath[1]);
+      if (looksLikeFilePath(p)) candidatePath = p;
+    }
+
+    // مطابقة سطر عنوان يبدأ بـ # ثم مسار
+    if (!candidatePath) {
+      const headingMatch = line.match(/^#{1,6}\s+(?:\d+[.)]\s*)?(.+)$/);
+      if (headingMatch) {
+        // قد يحتوي على مسار داخل عكوس أو مباشرة
+        let body = headingMatch[1].trim();
+        // إزالة backticks
+        body = body.replace(/`/g, '').trim();
+        // إزالة الأرقام والنقاط في البداية
+        body = body.replace(/^\d+[.)]\s*/, '').trim();
+        // خذ أول كلمة تشبه المسار
+        const parts = body.split(/\s+/);
+        for (const part of parts) {
+          const p = normalizePath(part);
+          if (looksLikeFilePath(p)) { candidatePath = p; break; }
+        }
+      }
+    }
+
+    // مطابقة سطر عادي فيه اسم ملف بين علامات `` في بداية السطر
+    if (!candidatePath) {
+      const plain = line.match(/^`([^`]+)`\s*$/);
+      if (plain) {
+        const p = normalizePath(plain[1]);
+        if (looksLikeFilePath(p)) candidatePath = p;
+      }
+    }
+
+    if (candidatePath) {
+      // ابحث عن كتلة الكود التالية
+      for (let j = i + 1; j < lines.length; j++) {
+        const l2 = lines[j].trim();
+        if (l2.startsWith('```')) {
+          const langTag = l2.slice(3).trim();
+          let k = j + 1;
+          const codeLines = [];
+          for (; k < lines.length; k++) {
+            if (lines[k].trim().startsWith('```')) break;
+            codeLines.push(lines[k]);
+          }
+          const content = codeLines.join('\n');
+          const name = candidatePath.split('/').pop();
+          const ext = (name.split('.').pop() || '').toLowerCase();
+          const lang = langTag || extToLang(ext) || 'text';
+          fileCandidates.push({
+            path: candidatePath,
+            name,
+            ext,
+            lang,
+            content,
+            sourceLine: i
+          });
+          // انقل i إلى نهاية الكتلة
+          i = k;
+          break;
+        }
+        // إذا وصلنا لعنوان جديد أو قسم قبل كتلة → توقف
+        if (/^#{1,6}\s/.test(l2) && j > i + 3) break;
+      }
+    }
+  }
+
+  // 3) كتل لم يتم ربطها بمسار: نحاول ربطها باسم ملف من السطر الذي قبلها
+  if (!fileCandidates.length) {
+    // fallback: كل الكتل تُستخرج بدون مسار
+    const blockRegex = /```([a-zA-Z0-9+#._-]*)\n?([\s\S]*?)```/g;
+    let m; let idx = 0;
+    while ((m = blockRegex.exec(text)) !== null) {
+      const langTag = (m[1] || '').trim();
+      const content = m[2].replace(/\n$/, '');
+      const ext = LANG_EXT[langTag.toLowerCase()] || 'txt';
+      idx++;
+      fileCandidates.push({
+        path: 'file' + idx + '.' + ext,
+        name: 'file' + idx + '.' + ext,
+        ext,
+        lang: langTag || extToLang(ext),
+        content,
+        sourceLine: 0
+      });
+    }
+  }
+
+  // 4) إزالة التكرار حسب المسار (الأولوية للأول)
+  for (const f of fileCandidates) {
+    let p = f.path;
+    let n = 1;
+    while (seenPaths.has(p)) {
+      const parts = f.path.split('/');
+      const nameParts = parts.pop().split('.');
+      const ext = nameParts.length > 1 ? '.' + nameParts.pop() : '';
+      const base = nameParts.join('.');
+      parts.push(base + '_' + n + ext);
+      p = parts.join('/');
+      n++;
+    }
+    seenPaths.add(p);
+    f.path = p;
+    f.name = p.split('/').pop();
+    files.push(f);
+  }
+
+  return { projectName, files };
+}
+
+/* ============ تحديث الواجهة ============ */
+function updateUI() {
+  if (STATE.projectName) {
+    projectTag.classList.remove('empty');
+    projectTagText.textContent = STATE.projectName;
+  } else {
+    projectTag.classList.add('empty');
+    projectTagText.textContent = 'لم يتم التعرف على مشروع بعد';
+  }
+
+  counter.textContent = STATE.files.length + ' ملف';
+
+  if (STATE.files.length) {
+    filesPanel.style.display = '';
+    emptyState.style.display = 'none';
+    filesFolderName.textContent = STATE.projectName || 'المشروع';
+    filesCountLabel.textContent = STATE.files.length + ' ملف';
+    dlZipBtn.disabled = false;
+    renderFiles();
+  } else {
+    filesPanel.style.display = 'none';
+    emptyState.style.display = '';
+    dlZipBtn.disabled = true;
+  }
+}
+
+/* ============ إجراء الاستخراج ============ */
+function runParse() {
+  const text = codeInput.value;
+  if (!text || !text.trim()) return alert('الصق الرسالة أو ارفع ملفاً أولاً');
+
+  parseBtn.disabled = true;
+  parseBtn.innerHTML = '<span class="processing"><span class="processing-dot"></span><span class="processing-dot"></span><span class="processing-dot"></span></span> جاري الاستخراج';
+  statusLabel.textContent = 'جاري الاستخراج...';
+
+  setTimeout(() => {
+    try {
+      const result = parseProjectText(text);
+      STATE.projectName = result.projectName || 'project';
+      STATE.files = result.files;
+
+      if (!STATE.files.length) {
+        alert('لم يتم العثور على أي كتل كود في النص. تأكد من وجود ``` حول الأكواد.');
+        statusLabel.textContent = 'لا ملفات';
+      } else {
+        statusLabel.textContent = 'تم ✓ ' + STATE.files.length + ' ملف';
+      }
+      updateUI();
+    } catch (e) {
+      console.error(e);
+      alert('خطأ في التحليل: ' + e.message);
+      statusLabel.textContent = 'خطأ';
+    } finally {
+      parseBtn.disabled = false;
+      parseBtn.textContent = '⚙ استخراج المشروع';
+    }
+  }, 30);
+}
+
+/* ============ عرض الملفات (مجمّعة حسب المجلد) ============ */
+function renderFiles() {
+  filesList.innerHTML = '';
+
+  // تجميع حسب المجلد الأعلى (top-level folder)
+  const groups = {};
+  STATE.files.forEach(f => {
+    const parts = f.path.split('/');
+    let topFolder;
+    if (parts.length > 1) {
+      topFolder = parts[0];
+    } else {
+      topFolder = '';
+    }
+    if (!groups[topFolder]) groups[topFolder] = [];
+    groups[topFolder].push(f);
+  });
+
+  // ترتيب المجلدات: المجلد الرئيسي للمشروع أولاً
+  const order = Object.keys(groups).sort((a, b) => {
+    if (a === '') return -1;
+    if (b === '') return 1;
+    if (a === STATE.projectName) return -1;
+    if (b === STATE.projectName) return 1;
+    return a.localeCompare(b);
+  });
+
+  order.forEach(folder => {
+    const group = document.createElement('div');
+    group.className = 'folder-group';
+
+    const title = document.createElement('div');
+    title.className = 'folder-title';
+    title.textContent = '📁 ' + (folder || '/ (root)');
+    group.appendChild(title);
+
+    // ترتيب الملفات داخل المجلد حسب المسار
+    groups[folder]
+      .sort((a, b) => a.path.localeCompare(b.path))
+      .forEach(f => group.appendChild(fileCard(f)));
+
+    filesList.appendChild(group);
+  });
+}
+
+function fileCard(f) {
+  const card = document.createElement('div');
+  card.className = 'file-card';
+
+  const info = document.createElement('div');
+  info.className = 'file-info';
+
+  const icon = document.createElement('div');
+  icon.className = 'file-icon';
+  icon.textContent = (f.ext || 'txt').slice(0, 4).toUpperCase();
+  info.appendChild(icon);
+
+  const meta = document.createElement('div');
+  meta.className = 'file-meta';
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'file-name';
+  nameEl.textContent = f.name;
+  nameEl.title = f.path;
+  meta.appendChild(nameEl);
+
+  const pathEl = document.createElement('div');
+  pathEl.className = 'file-path';
+  pathEl.textContent = f.path;
+  meta.appendChild(pathEl);
+
+  const langEl = document.createElement('div');
+  langEl.className = 'file-lang';
+  langEl.textContent = f.lang + ' · ' + ((f.content || '').length) + ' حرف';
+  meta.appendChild(langEl);
+
+  info.appendChild(meta);
+  card.appendChild(info);
+
+  const actions = document.createElement('div');
+  actions.className = 'file-actions';
+
+  const viewBtn = document.createElement('button');
+  viewBtn.className = 'file-view-btn';
+  viewBtn.type = 'button';
+  viewBtn.textContent = 'عرض';
+  viewBtn.onclick = () => openModal(f);
+  actions.appendChild(viewBtn);
+
+  const dlBtn = document.createElement('button');
+  dlBtn.className = 'file-dl-btn';
+  dlBtn.type = 'button';
+  dlBtn.textContent = 'تنزيل';
+  dlBtn.onclick = () => downloadFile(f);
+  actions.appendChild(dlBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'file-del-btn';
+  delBtn.type = 'button';
+  delBtn.textContent = 'حذف';
+  delBtn.onclick = () => deleteFile(f);
+  actions.appendChild(delBtn);
+
+  card.appendChild(actions);
+  return card;
+}
+
+function deleteFile(f) {
+  if (!confirm('حذف الملف ' + f.path + ' ؟')) return;
+  STATE.files = STATE.files.filter(x => x !== f);
+  updateUI();
+}
+
+/* ============ تنزيل ملف ============ */
+function downloadFile(f) {
+  const blob = new Blob([f.content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ============ تنزيل ZIP ============ */
+async function downloadProjectZip() {
+  if (!STATE.files.length) return alert('لا توجد ملفات');
+  if (typeof JSZip === 'undefined') return alert('مكتبة ZIP غير محملة، تحقق من الاتصال.');
+
+  const zip = new JSZip();
+  const folderName = STATE.projectName || 'project';
+  const folder = zip.folder(folderName);
+
+  STATE.files.forEach(f => {
+    folder.file(f.path, f.content);
+  });
+
+  // README
+  const readme = `# ${folderName}\n\n` +
+    `تم إنشاء هذا المشروع من خلال Project Parser.\n\n` +
+    `## الملفات (${STATE.files.length}):\n` +
+    STATE.files.map(f => `- \`${f.path}\` (${f.lang})`).join('\n') + '\n';
+  folder.file('README.md', readme);
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = folderName + '.zip';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+/* ============ نافذة العرض ============ */
+function openModal(f) {
+  document.getElementById('modalTitle').textContent = f.path;
+  document.getElementById('modalCode').textContent = f.content;
+  document.getElementById('modalBackdrop').classList.add('open');
+
+  const copyBtn = document.getElementById('modalCopyBtn');
+  copyBtn.onclick = () => {
+    navigator.clipboard?.writeText(f.content).then(() => {
+      const o = copyBtn.textContent;
+      copyBtn.textContent = 'تم ✓';
+      setTimeout(() => copyBtn.textContent = o, 1200);
+    }).catch(() => alert('فشل النسخ'));
+  };
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+/* ============ مسح / إعادة ============ */
+function clearInput() {
+  codeInput.value = '';
+  codeInput.focus();
+}
+function resetAll() {
+  if (STATE.files.length && !confirm('هل تريد مسح كل شيء؟')) return;
+  STATE.projectName = '';
+  STATE.files = [];
+  codeInput.value = '';
+  fileUpload.value = '';
+  statusLabel.textContent = 'جاهز';
+  updateUI();
+}
+
+/* ============ رفع ملف ============ */
+fileUpload.addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const text = await f.text();
+  codeInput.value = text;
+  statusLabel.textContent = 'تم تحميل الملف';
+});
+
+/* ============ عينة ============ */
+function pasteSample() {
+  codeInput.value = `# أمان — إشعارات المخاطر الجوية
+
+## هيكل المشروع
+
+\`\`\`
+aman_app/
+├── pubspec.yaml
+└── lib/
+    ├── main.dart
+    ├── theme/app_theme.dart
+    ├── models/weather_alert.dart
+    ├── services/radar_source.dart
+    └── screens/home_screen.dart
+\`\`\`
+
+## 1. \`pubspec.yaml\`
+
+\`\`\`yaml
+name: aman
+description: أمان — إشعارات المخاطر الجوية
+version: 1.0.0+1
+\`\`\`
+
+## 2. \`lib/main.dart\`
+
+\`\`\`dart
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+\`\`\`
+
+## 3. \`lib/theme/app_theme.dart\`
+
+\`\`\`dart
+import 'package:flutter/material.dart';
+
+class AmanColors {
+  static const primary = Color(0xFF1B6B4A);
+}
+\`\`\``;
+}
+
+/* ============ التهيئة ============ */
+updateUI();
+</script>
+
+</body></html>
